@@ -5,9 +5,14 @@ interface VslPlayerProps {
   onTimeUpdate?: (seconds: number) => void;
   onPitchTrigger?: () => void;
   showOffer: boolean;
+  pitchSeconds?: number;
 }
 
-export const VslPlayer: React.FC<VslPlayerProps> = ({ onTimeUpdate, onPitchTrigger }) => {
+export const VslPlayer: React.FC<VslPlayerProps> = ({
+  onTimeUpdate,
+  onPitchTrigger,
+  pitchSeconds = 2575,
+}) => {
   const hasTriggeredOfferRef = useRef<boolean>(false);
 
   useEffect(() => {
@@ -23,10 +28,8 @@ export const VslPlayer: React.FC<VslPlayerProps> = ({ onTimeUpdate, onPitchTrigg
       document.head.appendChild(script);
     }
 
-    // 42 minutes and 55 seconds = (42 * 60) + 55 = 2575 seconds
-    const pitchSeconds = 2575;
-
     const checkTime = (time: number) => {
+      if (!Number.isFinite(time) || time <= 0) return;
       if (onTimeUpdate) onTimeUpdate(Math.floor(time));
       if (time >= pitchSeconds && !hasTriggeredOfferRef.current) {
         hasTriggeredOfferRef.current = true;
@@ -76,7 +79,7 @@ export const VslPlayer: React.FC<VslPlayerProps> = ({ onTimeUpdate, onPitchTrigg
       document.removeEventListener('player:ready', onPlayerReady);
       clearInterval(interval);
     };
-  }, [onPitchTrigger, onTimeUpdate]);
+  }, [onPitchTrigger, onTimeUpdate, pitchSeconds]);
 
   return (
     <div className="w-full flex flex-col items-center justify-center my-4">

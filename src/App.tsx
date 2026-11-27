@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { Headline, WatchingCounter } from './components/Headline';
 import { VslPlayer } from './components/VslPlayer';
@@ -8,15 +8,38 @@ import { Footer } from './components/Footer';
 import { LegalModal } from './components/LegalModals';
 import { NotificationToast } from './components/NotificationToast';
 
+// Offer pitch delay: 42 minutes and 55 seconds (2575 seconds)
+const PITCH_DELAY_SECONDS = 2575;
+const PITCH_STORAGE_KEY = `alreadyElsDisplayed${PITCH_DELAY_SECONDS}`;
+
 export default function App() {
-  // Offer pitch delay: 42 minutes and 55 seconds (2575 seconds)
-  // Hidden by default until the video reaches 42:55 or if already viewed in a previous session
+  // Whether the embedded video has actually reached the 42:55 pitch delay
+  // Pop-ups (NotificationToast) are strictly gated on this state so they never appear before the video delay
+  const [pitchDelayReached, setPitchDelayReached] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const isEditingPreview = import.meta.env.DEV || window.location.hostname.startsWith('ais-dev-');
+      if (isEditingPreview) return false;
+
+      const stored = localStorage.getItem(PITCH_STORAGE_KEY);
+      if (stored === 'true') return true;
+    }
+    return false;
+  });
+
+  // Pricing section visibility: automatically visible in editing preview (DEV) for review,
+  // while remaining hidden until the 42:55 video delay in published builds
   const [showOffer, setShowOffer] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('alreadyElsDisplayed2575');
+      const urlParams = new URLSearchParams(window.location.search);
+      const isEditingPreview = import.meta.env.DEV || window.location.hostname.startsWith('ais-dev-');
+
+      if (isEditingPreview && urlParams.get('delay') !== 'true') {
+        return true;
+      }
+
+      const stored = localStorage.getItem(PITCH_STORAGE_KEY);
       if (stored === 'true') return true;
 
-      const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('pitch') === 'true' || urlParams.get('offer') === 'true' || window.location.hash === '#offer' || window.location.hash === '#pitch') {
         return true;
       }
@@ -43,9 +66,10 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  const handlePitchTrigger = () => {
+  const handlePitchTrigger = useCallback(() => {
+    setPitchDelayReached(true);
     setShowOffer(true);
-    localStorage.setItem('alreadyElsDisplayed2575', 'true');
+    localStorage.setItem(PITCH_STORAGE_KEY, 'true');
     // Smooth scroll down to offer after brief delay
     setTimeout(() => {
       const target = document.getElementById('pricing-packages');
@@ -53,7 +77,7 @@ export default function App() {
         target.scrollIntoView({ behavior: 'smooth' });
       }
     }, 400);
-  };
+  }, []);
 
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col font-['Poppins',sans-serif]">
@@ -69,6 +93,7 @@ export default function App() {
         <section className="w-full px-4 flex flex-col items-center">
           <VslPlayer
             showOffer={showOffer}
+            pitchSeconds={PITCH_DELAY_SECONDS}
             onPitchTrigger={handlePitchTrigger}
           />
 
@@ -95,8 +120,8 @@ export default function App() {
         onOpenPrivacy={() => setActiveLegalModal('privacy')}
       />
 
-      {/* Real-time Order Notification Popups (only active after pitch) */}
-      <NotificationToast showOffer={showOffer} />
+      {/* Real-time Order Notification Popups (only active after the 42:55 video pitch delay) */}
+      <NotificationToast showOffer={pitchDelayReached} />
 
       {/* Legal Modals */}
       <LegalModal

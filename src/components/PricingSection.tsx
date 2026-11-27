@@ -5,6 +5,7 @@ interface PricingTier {
   id: string;
   name: string;
   protocol: string;
+  originalPrice: string;
   price: string;
   priceNum: number;
   perMonth: string;
@@ -13,6 +14,7 @@ interface PricingTier {
   isPopular?: boolean;
   savings?: string;
   supply: string;
+  spotsLeft: string;
 }
 
 const TIERS: PricingTier[] = [
@@ -20,37 +22,43 @@ const TIERS: PricingTier[] = [
     id: '6-month',
     name: '6-Month Protocol',
     protocol: 'Mind Honey App',
-    price: '$29',
-    priceNum: 29,
-    perMonth: '$4.83/mo',
-    checkoutUrl: 'https://checkout.kashpay.com/checkout/checkout-1791916853873',
+    originalPrice: '$29',
+    price: '$14.50',
+    priceNum: 14.5,
+    perMonth: '$2.42/mo',
+    checkoutUrl: 'https://checkout.kashpay.com/checkout/checkout-1795808833795',
     badgeSvgHash: '51674',
     isPopular: true,
     savings: 'Biggest Savings',
     supply: '180-Day Supply',
+    spotsLeft: 'Only 7 spots left at this price',
   },
   {
     id: '3-month',
     name: '3-Month Protocol',
     protocol: 'Mind Honey App',
-    price: '$25',
-    priceNum: 25,
-    perMonth: '$8.33/mo',
-    checkoutUrl: 'https://checkout.kashpay.com/checkout/checkout-1791917068505',
+    originalPrice: '$25',
+    price: '$12.50',
+    priceNum: 12.5,
+    perMonth: '$4.17/mo',
+    checkoutUrl: 'https://checkout.kashpay.com/checkout/checkout-1795808947666',
     badgeSvgHash: '770605',
     savings: 'Most Selected',
     supply: '90-Day Supply',
+    spotsLeft: 'Only 11 spots left at this price',
   },
   {
     id: '1-month',
     name: '1-Month Protocol',
     protocol: 'Mind Honey App',
-    price: '$22',
-    priceNum: 22,
-    perMonth: '$22.00/mo',
-    checkoutUrl: 'https://checkout.kashpay.com/checkout/checkout-1791917137706',
+    originalPrice: '$22',
+    price: '$11.00',
+    priceNum: 11,
+    perMonth: '$11.00/mo',
+    checkoutUrl: 'https://checkout.kashpay.com/checkout/checkout-1795809007091',
     badgeSvgHash: '334153',
     supply: '30-Day Starter',
+    spotsLeft: 'Limited stock remaining',
   },
 ];
 
@@ -98,7 +106,7 @@ export const PricingSection: React.FC = () => {
       {/* Urgency / Stock header */}
       <div className="text-center mb-8">
         <span className="inline-flex items-center gap-1.5 bg-[#b42d1f]/10 text-[#b42d1f] font-semibold px-4 py-1.5 rounded-full text-xs sm:text-sm tracking-wide uppercase">
-          <Clock className="w-4 h-4" /> Limited Special Launch Discount
+          <Clock className="w-4 h-4" /> Low Stock Alert • Limited Spots Remaining
         </span>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-[#392e1d] mt-2">
           Claim Your Mind Honey App Today
@@ -106,6 +114,13 @@ export const PricingSection: React.FC = () => {
         <p className="text-sm text-gray-600 max-w-xl mx-auto mt-1">
           Select your package below to begin restoring your mental clarity and memory with the Honey breakthrough.
         </p>
+        <div className="mt-3 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#b42d1f]">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#b42d1f] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#b42d1f]"></span>
+          </span>
+          <span>High Demand: Only a few discounted spots left for today's release</span>
+        </div>
       </div>
 
       {/* The 3 Protocol Cards */}
@@ -121,7 +136,7 @@ export const PricingSection: React.FC = () => {
           >
             {/* Best Value Badge if applicable */}
             {tier.isPopular && (
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#00bf63] text-white text-[11px] sm:text-xs font-bold px-4 py-1 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#00bf63] text-white text-[11px] sm:text-xs font-bold px-4 py-1 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1 whitespace-nowrap">
                 <Sparkles className="w-3.5 h-3.5" /> Best Value • Most Popular
               </div>
             )}
@@ -142,13 +157,25 @@ export const PricingSection: React.FC = () => {
                 {tier.supply}
               </span>
 
-              {/* Big Price Display */}
+              {/* Big Price Display with Strikethrough + Inline Limited 50% OFF */}
               <div className="my-2">
+                <div className="flex items-center justify-center gap-2 mb-1">
+                  <span className="text-lg sm:text-xl font-semibold text-gray-400 line-through decoration-[#b42d1f]/80 decoration-2">
+                    {tier.originalPrice}
+                  </span>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#b42d1f] text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                    Limited 50% OFF
+                  </span>
+                </div>
                 <span className="text-4xl sm:text-5xl font-black text-[#1c1e21] tracking-tight">
                   {tier.price}
                 </span>
                 <span className="text-xs text-gray-500 block mt-1">
                   One-time payment • No hidden fees
+                </span>
+                <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#b42d1f] mt-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#b42d1f]"></span>
+                  {tier.spotsLeft}
                 </span>
               </div>
             </div>

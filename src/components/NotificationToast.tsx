@@ -26,31 +26,37 @@ export const NotificationToast: React.FC<NotificationToastProps> = ({ showOffer 
   const [dismissed, setDismissed] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!showOffer || dismissed) return;
+    if (!showOffer || dismissed) {
+      setIsVisible(false);
+      return;
+    }
 
-    let index = 0;
-    const interval = setInterval(() => {
-      setCurrent(NOTIFICATIONS[index % NOTIFICATIONS.length]);
+    let index = 1;
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const triggerToast = (notification: PurchaseNotification) => {
+      setCurrent(notification);
       setIsVisible(true);
-
-      const hideTimer = setTimeout(() => {
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
         setIsVisible(false);
       }, 5000);
+    };
 
-      index++;
-      return () => clearTimeout(hideTimer);
-    }, 18000);
-
-    // Initial trigger after 4 seconds once offer is revealed
+    // Initial trigger 4 seconds after the 42:55 video pitch delay is reached
     const firstTimer = setTimeout(() => {
-      setCurrent(NOTIFICATIONS[0]);
-      setIsVisible(true);
-      setTimeout(() => setIsVisible(false), 5000);
+      triggerToast(NOTIFICATIONS[0]);
     }, 4000);
+
+    const interval = setInterval(() => {
+      triggerToast(NOTIFICATIONS[index % NOTIFICATIONS.length]);
+      index++;
+    }, 18000);
 
     return () => {
       clearInterval(interval);
       clearTimeout(firstTimer);
+      if (hideTimer) clearTimeout(hideTimer);
     };
   }, [showOffer, dismissed]);
 
